@@ -50,9 +50,6 @@ class User:
     
 
             
-class TransactionType(Enum):
-    DEPOSIT = "deposit"
-    WITHDRAWAL = "withdrawal"
 
 
 
