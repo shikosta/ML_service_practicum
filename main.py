@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional
 import re
+from datetime import datetime
 
 
 @dataclass
@@ -39,43 +40,60 @@ class User:
         """
         if len(self.password) < 8
             raise ValueError("Пароль должен быть длиной более 8 символов")
-            
-    def _validate_balance(self) -> None:
-        """
-        Проверяет, что изначальный баланс неотрицательный
-        """
-        if self.balance < 0
-            raise ValueError("Баланс не может быть меньше нуля")
-        
         
     def add_event(self, event: 'Event') -> None:
         """
         Добавляет событие в список событий пользователя
         """
         self.events.append(event)
+
     
+
+            
+
+
+
+@dataclass
+class Balance:
+    """
+    Класс, который отвечает за баланс пользователя
+    
+    Атрибуты:
+        user_id (int): ID пользователя, которому принадлежит баланс
+        amount (float): Текущая сумма на балансе
+    """
+    user_id: int
+    amount: float = 0.0
+
+    def __post_init__(self) -> None:
+        self._validate_amount()
+
+    def _validate_amount(self) -> None:
+        if self.amount < 0:
+            raise ValueError("Баланс не может быть отрицательным")
+
     def deposit(self, amount: float) -> None:
         """
         Пополнение баланса
         """
         if amount <= 0:
-            raise ValueError("Сумма для пополнения должна быть больше нуля")
+            raise ValueError("Сумма пополнения должна быть положительной")
         else:
-            self.balance += amount
-    
+            self.amount += amount
+
     def withdraw(self, amount: float) -> None:
         """
         Списание средств
         """
         if amount <= 0:
-            raise ValueError("Недоступная сумма для списания")
-        elif amount > self._balance:
-            raise ValueError("Недостаточно средств на балансе для списания")
+            raise ValueError("Сумма списания должна быть положительной")
+        elif amount > self.amount:
+            raise ValueError("Недостаточно средств на балансе")
         else:
-            self._balance -= amount
+            self.amount -= amount
 
 
-
+        
 class TaskStatus(Enum):
     PENDING = "pending"
     COMPLETED = "completed"
